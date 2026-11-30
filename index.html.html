@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Läs Svenska</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F5F3;--sf:#fff;--ink:#17262E;--mu:#5B6B72;--ac:#A3243B;--ac2:#2F5D50;--ln:#D5DDD9;--ok:#2F7D4F;--bad:#C0392B;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111A1E;--sf:#1B282E;--ink:#EAF0EE;--mu:#9DB0B6;--ac:#E5677D;--ac2:#6FB59F;--ln:#2E3E45;--ok:#6FD39A;--bad:#FF8A7A;--on:#111A1E;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111A1E;--sf:#1B282E;--ink:#EAF0EE;--mu:#9DB0B6;--ac:#E5677D;--ac2:#6FB59F;--ln:#2E3E45;--ok:#6FD39A;--bad:#FF8A7A;--on:#111A1E;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 18px 90px}
+h1,h2{font-family:Fraunces,Georgia,serif;margin:0 0 8px}h1{font-size:2rem}h2{font-size:1.4rem}
+p.mu{color:var(--mu);margin:0 0 16px}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input,select{width:100%;padding:12px;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--ink);font:inherit}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);padding:10px 14px;min-height:44px}
+button.p{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.on{background:var(--ac2);color:var(--on);border-color:var(--ac2)}
+.story{display:block;width:100%;text-align:left;margin:8px 0;padding:14px}
+.story b{font-family:Fraunces,Georgia,serif;font-size:1.1rem}.story span{display:block;color:var(--mu);font-size:.9rem}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#text{font-family:Fraunces,Georgia,serif;font-size:1.45rem;line-height:2;margin:14px 0}
+.w{padding:2px 3px;border-radius:5px;cursor:pointer}
+.w.done{color:var(--ok)}.w.cur{background:var(--ac);color:var(--on)}.w.miss{text-decoration:underline wavy var(--bad)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--ln);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+dialog{border:1px solid var(--ln);border-radius:12px;background:var(--sf);color:var(--ink);width:min(92vw,420px)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.score{font-family:Fraunces,Georgia,serif;font-size:4.5rem;color:var(--ac);line-height:1}
+.hid{display:none}
+</style></head><body><main id="app"></main>
+<dialog id="dlg"></dialog>
+<script>
+const LANGS=[["English","en"],["Arabic","ar"],["Hindi","hi"],["Spanish","es"],["French","fr"],["German","de"],["Tamil","ta"],["Telugu","te"],["Bengali","bn"],["Urdu","ur"],["Chinese","zh-CN"],["Russian","ru"],["Persian","fa"],["Somali","so"],["Turkish","tr"],["Ukrainian","uk"]];
+const CATS=["Comedy","Romance","Thriller","Horror","Documentary","Kids"];
+const STORIES=[
+{c:"Comedy",l:"Short",t:"Katten och korven",x:"Elsa har en katt som heter Pelle. Pelle älskar korv. En dag stjäl han en korv från bordet. Elsa skrattar och springer efter honom. Pelle klättrar upp i trädet med korven. Nu sitter han där och ser mycket nöjd ut."},
+{c:"Romance",l:"Short",t:"Kaffe i Gamla stan",x:"Det regnar i Stockholm. Anna går in på ett litet kafé. Där sitter Erik med en bok. De har bara en ledig stol. Anna frågar om hon får sitta. Erik ler och säger ja. De pratar i två timmar."},
+{c:"Thriller",l:"Short",t:"Det tomma huset",x:"Klockan är midnatt. Lars hör ett ljud från vinden. Han bor ensam i huset. Han tar sin ficklampa och går uppför trappan. Dörren till vinden är öppen. Någon har varit där."},
+{c:"Horror",l:"Short",t:"Skogen vid sjön",x:"Mörkret faller över skogen. Maja hör steg bakom sig. Hon vänder sig om men ser ingenting. Lampan på stugan blinkar. Då viskar en röst hennes namn."},
+{c:"Documentary",l:"Short",t:"Midsommar i Sverige",x:"Midsommar firas i juni. Då är dagarna mycket långa. Människor dansar runt en stor stång av blommor. De äter sill, färsk potatis och jordgubbar. Det är en av de viktigaste högtiderna i Sverige."},
+{c:"Kids",l:"Short",t:"Björnen som ville sova",x:"Lilla björnen är trött. Det är vinter och snön är vit. Han letar efter en varm grotta. Han hittar en och kryper in. Mamma björn sjunger tyst. Snart sover alla."}];
+const $=s=>document.querySelector(s),app=$("#app"),dlg=$("#dlg");
+let S={user:null,lang:null,len:"Short",cat:"Comedy"};
+try{S={...S,...JSON.parse(localStorage.getItem("ls")||"{}")}}catch(e){}
+const save=()=>{try{localStorage.setItem("ls",JSON.stringify(S))}catch(e){}};
+const norm=w=>w.toLowerCase().replace(/[^\p{L}]/gu,"");
+let slow=false,R=null,rec=null,listening=false;
+
+function toast(m){let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","alert");t.style.cssText="position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;right:12px;z-index:99;background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:8px";document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6000)}
+function speak(t,rate){if(!window.speechSynthesis)return toast("This browser can’t play speech. Open the link in Chrome.");const go=()=>{const u=new SpeechSynthesisUtterance(t);u.lang="sv-SE";const vs=speechSynthesis.getVoices(),v=vs.find(x=>/^sv/i.test(x.lang));if(v)u.voice=v;else if(vs.length)toast("No Swedish voice installed. Add one in Android Settings → Text-to-speech.");u.rate=rate||(slow?.55:.9);u.onerror=e=>toast("Speech error: "+e.error);speechSynthesis.speak(u)};if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(go,150)}else go()}
+
+function login(){app.innerHTML=`<h1>Läs Svenska</h1><p class="mu">Learn Swedish by reading aloud. Sign in to save your language.</p>
+<label for="n">Your name</label><input id="n" autocomplete="name" value="${S.user||""}">
+<label for="e">Email</label><input id="e" type="email" autocomplete="email">
+<label for="l">Your mother tongue or preferred language</label>
+<select id="l">${LANGS.map(l=>`<option value="${l[1]}" ${S.lang==l[1]?"selected":""}>${l[0]}</option>`).join("")}</select>
+<div class="row"><button class="p" id="go">Continue</button></div>
+<p class="mu">Your details stay on this device only.</p>`;
+$("#go").onclick=()=>{const n=$("#n").value.trim();if(!n||!$("#e").value.includes("@"))return toast("Enter your name and a valid email.");S.user=n;S.lang=$("#l").value;save();home()}}
+
+function home(){const list=STORIES.filter(s=>s.c==S.cat&&s.l==S.len);
+app.innerHTML=`<div class="top"><h2>Hej, ${S.user}</h2><button id="out">Settings</button></div>
+<div class="row">${["Short","Medium","Long"].map(l=>`<button class="tab ${S.len==l?"on":""}" data-l="${l}">${l}</button>`).join("")}</div>
+<div class="row">${CATS.map(c=>`<button class="chip ${S.cat==c?"on":""}" data-c="${c}">${c}</button>`).join("")}</div>
+${list.length?list.map((s,i)=>`<button class="story" data-i="${STORIES.indexOf(s)}"><b>${s.t}</b><span>${s.x.split(/\s+/).length} words</span></button>`).join(""):`<p class="mu">No ${S.len.toLowerCase()} ${S.cat.toLowerCase()} stories yet.</p>`}`;
+$("#out").onclick=login;
+app.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{S.len=b.dataset.l;save();home()});
+app.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{S.cat=b.dataset.c;save();home()});
+app.querySelectorAll(".story").forEach(b=>b.onclick=()=>read(+b.dataset.i))}
+
+function read(i){const st=STORIES[i];const words=st.x.split(/\s+/);R={st,words,idx:0,miss:0,flag:new Set()};
+app.innerHTML=`<div class="top"><button id="bk">Back</button><button id="sl" aria-pressed="false">Slow: off</button></div><h2>${st.t}</h2>
+<p class="mu">Tap Start, then read aloud. Tap any word for help.</p><div id="text">${words.map((w,k)=>`<span class="w" data-k="${k}">${w}</span>`).join(" ")}</div>
+<div class="bar"><button class="p" id="mic">Start reading</button><button id="hear">Hear sentence</button><button id="skip">Skip word</button></div>`;
+$("#bk").onclick=()=>{stop();home()};
+$("#sl").onclick=e=>{slow=!slow;e.target.textContent="Slow: "+(slow?"on":"off");e.target.setAttribute("aria-pressed",slow)};
+$("#mic").onclick=()=>listening?stop():start();
+$("#hear").onclick=()=>speak(words.slice(R.idx).join(" ").split(/(?<=[.!?])\s/)[0]);
+$("#skip").onclick=()=>{bad();adv()};
+$("#text").onclick=e=>{const k=e.target.dataset.k;if(k!=null)wordSheet(+k)};paint()}
+
+function paint(){document.querySelectorAll(".w").forEach((el,k)=>{el.className="w"+(k<R.idx?" done":"")+(k==R.idx?" cur":"")+(R.flag.has(k)?" miss":"")})}
+function bad(){R.miss++;R.flag.add(R.idx);paint()}
+function adv(){R.idx++;if(R.idx>=R.words.length){stop();return finish()}paint()}
+
+function wordSheet(k){const w=R.words[k],cw=w.replace(/[^\p{L}]/gu,"");
+dlg.innerHTML=`<h2>${cw}</h2><div class="row"><button class="p" id="d1">Listen</button><button id="d2">Slow</button><button id="d3">Meaning</button></div><p class="mu">Meaning opens Google Translate from Swedish into your language.</p><button id="dc">Close</button>`;
+dlg.showModal();$("#d1").onclick=()=>speak(cw,.9);$("#d2").onclick=()=>speak(cw,.45);
+$("#d3").onclick=()=>window.open(`https://translate.google.com/?sl=sv&tl=${S.lang}&text=${encodeURIComponent(cw)}&op=translate`,"_blank");
+$("#dc").onclick=()=>dlg.close()}
+
+function start(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast("Speech recognition needs Chrome. Open this link directly in Chrome, not inside another app.");
+rec=new SR();rec.lang="sv-SE";rec.continuous=true;rec.interimResults=true;listening=true;$("#mic").textContent="Stop";
+rec.onresult=ev=>{for(let r=ev.resultIndex;r<ev.results.length;r++){const res=ev.results[r];const heard=res[0].transcript.trim().split(/\s+/).map(norm).filter(Boolean);
+if(!res.isFinal){if(heard.length&&heard[heard.length-1]==norm(R.words[R.idx]))adv();continue}
+for(const h of heard){if(R.idx>=R.words.length)break;if(h==norm(R.words[R.idx]))adv();else bad()}}};
+rec.onerror=e=>{if(e.error=="not-allowed"||e.error=="service-not-allowed"){toast("Microphone blocked. Open this link directly in Chrome and allow the microphone.");stop()}else if(e.error!="no-speech"&&e.error!="aborted")toast("Mic error: "+e.error)};
+rec.onend=()=>{if(listening)try{rec.start()}catch(e){}};try{rec.start()}catch(e){}}
+function stop(){listening=false;if(rec){try{rec.stop()}catch(e){}}const m=$("#mic");if(m)m.textContent="Start reading"}
+
+function finish(){const n=R.words.length,sc=Math.max(1,Math.min(10,Math.round(10-(R.miss/n)*20)));
+app.innerHTML=`<h2>Well done</h2><div class="score">${sc}/10</div><p class="mu">${R.miss} mistake${R.miss==1?"":"s"} in ${n} words.</p>
+<div class="row"><button class="p" id="a">Read again</button><button id="h">More stories</button></div>`;
+$("#a").onclick=()=>read(STORIES.indexOf(R.st));$("#h").onclick=home}
+
+S.user?home():login();
+</script></body></html>
